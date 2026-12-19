@@ -10,6 +10,8 @@ Copy `.env.example` to `.env` before running:
 | :--- | :--- | :--- |
 | `PORT` | `8000` | Port the API listens on |
 | `APP_ENV` | `development` | Runtime environment (`development` or `production`) |
+| `EXPORT_BUCKET_NAME` | `""` | GCS bucket name for export (required for `/tasks/export`) |
+| `MAX_EXPORT_ROWS` | `500` | Maximum row limit allowed for task exports |
 
 ## API Endpoints
 
@@ -17,7 +19,10 @@ Copy `.env.example` to `.env` before running:
 Returns service health status.
 
 ### `GET /tasks`
-Returns all tasks.
+Returns task list.
+
+**Query Parameters:**
+- `status` (optional string): Filter tasks by status (`open` or `done`).
 
 ### `POST /tasks`
 Creates a new task.
@@ -25,7 +30,24 @@ Creates a new task.
 **Request Body:**
 ```json
 {
-  "title": "Ship hackathon demo"
+  "title": "Ship hackathon demo",
+  "priority": "medium"
+}
+```
+* `priority` (optional string, choices: `"low"`, `"medium"`, `"high"`, default: `"medium"`)
+
+### `POST /tasks/export`
+Exports tasks up to the specified limit to the configured GCS bucket. Returns export metadata. Requires `EXPORT_BUCKET_NAME` to be configured.
+
+**Query Parameters:**
+- `limit` (optional integer, default: `100`, max allowed: `MAX_EXPORT_ROWS`).
+
+**Response:**
+```json
+{
+  "bucket": "my-export-bucket",
+  "exported_count": 2,
+  "max_allowed": 500
 }
 ```
 
